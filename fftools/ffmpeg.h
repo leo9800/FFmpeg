@@ -196,6 +196,7 @@ typedef struct OptionsContext {
     float shortest_buf_duration;
     int shortest;
     int bitexact;
+    int no_encoder;
 
     int video_disable;
     int audio_disable;
@@ -664,6 +665,7 @@ typedef struct OutputStream {
 #endif
     int bitexact;
     int bits_per_raw_sample;
+    int no_encoder;
 
     AVRational frame_aspect_ratio;
 
@@ -709,6 +711,7 @@ typedef struct OutputFile {
     int64_t start_time;      ///< start time in microseconds == AV_TIME_BASE units
 
     int bitexact;
+    int no_encoder;
 } OutputFile;
 
 // optionally attached as opaque_ref to decoded AVFrames

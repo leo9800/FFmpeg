@@ -349,7 +349,7 @@ static int init_muxer(AVFormatContext *s, AVDictionary **options)
     }
 
     /* set muxer identification string */
-    if (!(s->flags & AVFMT_FLAG_BITEXACT)) {
+    if (!(s->flags & AVFMT_FLAG_BITEXACT) && !(s->flags & AVFMT_FLAG_NO_ENCODER)) {
         av_dict_set(&s->metadata, "encoder", LIBAVFORMAT_IDENT, 0);
     } else {
         av_dict_set(&s->metadata, "encoder", NULL, 0);

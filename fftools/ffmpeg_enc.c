@@ -329,6 +329,9 @@ int enc_open(void *opaque, const AVFrame *frame)
     if (ost->bitexact)
         enc_ctx->flags |= AV_CODEC_FLAG_BITEXACT;
 
+    if (ost->no_encoder)
+        enc_ctx->flags |= AV_CODEC_FLAG_NO_ENCODER;
+
     if (enc->capabilities & AV_CODEC_CAP_ENCODER_REORDERED_OPAQUE)
         enc_ctx->flags |= AV_CODEC_FLAG_COPY_OPAQUE;
 

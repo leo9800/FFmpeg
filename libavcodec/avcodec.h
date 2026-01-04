@@ -326,6 +326,10 @@ typedef struct RcOverride{
  */
 #define AV_CODEC_FLAG_AC_PRED         (1 << 24)
 /**
+ * Avoid "ENCODER" metadata to be added
+ */
+#define AV_CODEC_FLAG_NO_ENCODER      (1 << 25)
+/**
  * interlaced motion estimation
  */
 #define AV_CODEC_FLAG_INTERLACED_ME   (1 << 29)

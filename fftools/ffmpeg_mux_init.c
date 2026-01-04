@@ -1167,6 +1167,9 @@ static int set_encoder_id(OutputStream *ost, const AVCodec *codec)
     uint8_t *encoder_string;
     int encoder_string_len;
 
+    if (!!ost->file->no_encoder || !!ost->no_encoder)
+        return 0;
+
     encoder_string_len = sizeof(LIBAVCODEC_IDENT) + strlen(cname) + 2;
     encoder_string     = av_mallocz(encoder_string_len);
     if (!encoder_string)
@@ -1444,6 +1447,12 @@ static int ost_add(Muxer *mux, const OptionsContext *o, enum AVMediaType type,
         ost->bitexact        = 1;
     } else if (ost->enc) {
         ost->bitexact        = !!(ost->enc->enc_ctx->flags & AV_CODEC_FLAG_BITEXACT);
+    }
+
+    if (o->no_encoder) {
+        ost->no_encoder      = 1;
+    } else if (ost->enc) {
+        ost->no_encoder      = !!(ost->enc->enc_ctx->flags & AV_CODEC_FLAG_NO_ENCODER);
     }
 
     if (enc) {
@@ -3383,6 +3392,14 @@ int of_open(const OptionsContext *o, const char *filename, Scheduler *sch)
     } else {
         of->bitexact  = check_opt_bitexact(oc, mux->opts, "fflags",
                                            AVFMT_FLAG_BITEXACT);
+    }
+
+    if (o->no_encoder) {
+        oc->flags      |= AVFMT_FLAG_NO_ENCODER;
+        of->no_encoder  = 1;
+    } else {
+        of->no_encoder  = check_opt_bitexact(oc, mux->opts, "fflags",
+                                             AVFMT_FLAG_NO_ENCODER);
     }
 
     err = sch_add_mux(sch, muxer_thread, mux_check_init, mux,
