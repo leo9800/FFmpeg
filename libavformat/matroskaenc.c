@@ -2549,19 +2549,21 @@ static int mkv_write_info(AVFormatContext *s)
     put_ebml_uint(pb, MATROSKA_ID_TIMECODESCALE, 1000000);
     if ((tag = av_dict_get(s->metadata, "title", NULL, 0)))
         put_ebml_string(pb, MATROSKA_ID_TITLE, tag->value);
-    if (!(s->flags & AVFMT_FLAG_BITEXACT)) {
-        put_ebml_string(pb, MATROSKA_ID_MUXINGAPP, LIBAVFORMAT_IDENT);
-        if ((tag = av_dict_get(s->metadata, "encoding_tool", NULL, 0)))
-            put_ebml_string(pb, MATROSKA_ID_WRITINGAPP, tag->value);
-        else
-            put_ebml_string(pb, MATROSKA_ID_WRITINGAPP, LIBAVFORMAT_IDENT);
+    if (!(s->flags & AVFMT_FLAG_NO_ENCODER)) {
+        if (!(s->flags & AVFMT_FLAG_BITEXACT)) {
+            put_ebml_string(pb, MATROSKA_ID_MUXINGAPP, LIBAVFORMAT_IDENT);
+            if ((tag = av_dict_get(s->metadata, "encoding_tool", NULL, 0)))
+                put_ebml_string(pb, MATROSKA_ID_WRITINGAPP, tag->value);
+            else
+                put_ebml_string(pb, MATROSKA_ID_WRITINGAPP, LIBAVFORMAT_IDENT);
 
-        if (!IS_WEBM(mkv))
-            put_ebml_binary(pb, MATROSKA_ID_SEGMENTUID, mkv->segment_uid, 16);
-    } else {
-        const char *ident = "Lavf";
-        put_ebml_string(pb, MATROSKA_ID_MUXINGAPP , ident);
-        put_ebml_string(pb, MATROSKA_ID_WRITINGAPP, ident);
+            if (!IS_WEBM(mkv))
+                put_ebml_binary(pb, MATROSKA_ID_SEGMENTUID, mkv->segment_uid, 16);
+        } else {
+            const char *ident = "Lavf";
+            put_ebml_string(pb, MATROSKA_ID_MUXINGAPP , ident);
+            put_ebml_string(pb, MATROSKA_ID_WRITINGAPP, ident);
+        }
     }
 
     if (ff_parse_creation_time_metadata(s, &creation_time, 0) > 0) {
